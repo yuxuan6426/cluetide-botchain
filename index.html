@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' data:; script-src 'self'; style-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClueTide · 核对你批准的那一版</title>
+<meta name="description" content="智能体改了文案，合作方批了稿。ClueTide 把每次审批绑定到一份具体文件，交付后，任何拿到验收包的人都能复查收到的是哪一版。">
+<link rel="stylesheet" href="styles.css">
+<script src="course.js" defer></script>
+<script src="entries.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#story"><span lang="zh-CN" class="zh">跳到正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="mast"><nav class="shell">
+<a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M6 6h20v22H6zM10 11h10M10 16h6" stroke="currentColor" stroke-width="2"/><path d="m14 23 5 5L31 14" stroke="var(--accent)" stroke-width="3.5"/></svg><span>ClueTide</span></a>
+<div class="links"><a href="#editions"><span lang="zh-CN" class="zh">看改稿</span><span lang="en" class="en">Revisions</span></a><a href="#review"><span lang="zh-CN" class="zh">核对交付</span><span lang="en" class="en">Check delivery</span></a><a href="#start"><span lang="zh-CN" class="zh">本地演练</span><span lang="en" class="en">Local demo</span></a><a href="#find"><span lang="zh-CN" class="zh">查源码</span><span lang="en" class="en">Source</span></a></div>
+<div class="switches"><a href="https://github.com/yuxuan6426/cluetide-botchain" aria-label="GitHub">GitHub ↗</a>
+<button id="language" data-i18n="switch" aria-label="Switch language / 切换语言">EN</button>
+<button id="theme" data-i18n="theme" aria-label="Switch theme / 切换配色">深色</button></div>
+</nav></header>
+<main id="story">
+<section class="ct-open shell" id="editions">
+ <div class="ct-pitch">
+  <div class="eyebrow"><span lang="zh-CN" class="zh">交付复核 · ClueTide</span><span lang="en" class="en">ClueTide · Release review</span></div>
+  <h1><span lang="zh-CN" class="zh">上线的是你</span><span lang="en" class="en">Did you ship</span><br><span lang="zh-CN" class="zh">批准的那一版吗？</span><span lang="en" class="en">what you approved?</span></h1>
+  <p><span lang="zh-CN" class="zh">合作方批了稿，智能体又改了一句。ClueTide 让审核人确认一份具体文件，只授权一次发布。拿到回执的人可以独立核对交付件。</span><span lang="en" class="en">A partner signs off. An agent changes a line. ClueTide ties the approval to one file and one publishing attempt. Anyone with the receipt and files can check the result.</span></p>
+  <div class="actions"><a href="#review" class="cta primary"><span lang="zh-CN" class="zh">核对一份交付</span><span lang="en" class="en">Check a delivery</span> ↓</a><a class="cta" href="#start"><span lang="zh-CN" class="zh">在本机试用</span><span lang="en" class="en">Try it locally</span></a></div>
+  <a class="ct-archive" href="https://cluetide.vercel.app/#/task/0x0fd2d90c3d351480ce7d8de15c62285610d40fa532f31b872777fe0528901b02?version=3"><span lang="zh-CN" class="zh">在原工作台查看这次发布</span><span lang="en" class="en">Open the original workbench</span> ↗</a>
+ </div>
+ <div class="ct-board">
+  <div class="ct-filetop"><strong><span lang="zh-CN" class="zh">合作发布页</span><span lang="en" class="en">Partner launch page</span></strong><span>BOT · 677</span></div>
+  <div class="ct-revisions" role="group" data-label="对照历史版本|Compare historical revisions">
+   <button data-revision="1"><b>01</b><span lang="zh-CN" class="zh">起稿</span><span lang="en" class="en">Draft</span></button><button data-revision="2"><b>02</b><span lang="zh-CN" class="zh">修改</span><span lang="en" class="en">Revise</span></button><button data-revision="3"><b>03</b><span lang="zh-CN" class="zh">交付</span><span lang="en" class="en">Deliver</span></button>
+  </div>
+  <article class="ct-paper" aria-live="polite">
+   <div class="ct-docket"><code id="ct-name"></code><span id="ct-size"></span></div>
+   <h3 id="ct-title"></h3><p id="ct-story"></p>
+   <div class="ct-sign"><svg viewBox="0 0 58 52" fill="none" aria-hidden="true">
+    <path d="M9 6h30v39H9zM15 14h17M15 21h12M15 28h5" stroke="currentColor" stroke-width="2"/>
+    <circle cx="41" cy="35" r="13" fill="var(--paper)" stroke="var(--accent)" stroke-width="2"/>
+    <path d="m34 35 5 5 9-11" stroke="var(--accent)" stroke-width="3"/></svg>
+    <div><strong id="ct-state"></strong><code id="ct-short"></code></div></div>
+  </article>
+  <p class="ct-clock"><span lang="zh-CN" class="zh">历史观察</span><span lang="en" class="en">Observed</span> · 2026-10-14 05:16:22 UTC</p>
+ </div>
+</section>
+<section class="ct-band" id="review">
+ <div class="shell ct-section">
+  <div class="end-title">
+   <div><span class="eyebrow"><span lang="zh-CN" class="zh">01 / 读回执</span><span lang="en" class="en">01 / Read the receipt</span></span><h2><span lang="zh-CN" class="zh">文件对上了，能放行吗？</span><span lang="en" class="en">Do matching files settle it?</span></h2></div>
+   <p><span lang="zh-CN" class="zh">先选一个验收包。再试着要求确认链上授权，看同一份文件的结论怎样变化。以下结果由仓库里的命令行工具离线生成。</span><span lang="en" class="en">Pick a bundle. Then require chain confirmation and see what changes for the same file. These are recorded offline results from the project CLI.</span></p>
+  </div>
+  <div class="ct-choices" role="group" data-label="选择验收包|Choose an acceptance bundle">
+   <button data-case="history"><span lang="zh-CN" class="zh">合作发布页</span><span lang="en" class="en">Partner launch</span><small>BOT · 677</small></button>
+   <button data-case="eoa"><span lang="zh-CN" class="zh">个人审核</span><span lang="en" class="en">One reviewer</span><small>EOA · 31337</small></button>
+   <button data-case="safe"><span lang="zh-CN" class="zh">两人联签</span><span lang="en" class="en">Two approvals</span><small>Safe · 31337</small></button>
+   <button data-case="changed"><span lang="zh-CN" class="zh">多一个字节</span><span lang="en" class="en">One extra byte</span><small>170 → 171 B</small></button>
+  </div>
+  <div class="ct-result">
+   <div class="ct-evidence">
+    <div class="ct-option" role="group" data-label="核验要求|Required checks"><button data-level="integrity"><span lang="zh-CN" class="zh">核对包内证据</span><span lang="en" class="en">Check bundle</span></button><button data-level="chain"><span lang="zh-CN" class="zh">还要确认链上授权</span><span lang="en" class="en">Require chain too</span></button></div>
+    <div aria-live="polite" aria-atomic="true">
+     <div class="ct-grade"><h3 id="ct-outcome"></h3><code id="ct-rc"></code></div>
+     <p id="ct-explain"></p>
+    </div>
+    <div class="ct-table" id="ct-checks"></div>
+   </div>
+   <aside class="ct-run">
+    <h3><span lang="zh-CN" class="zh">自己复算</span><span lang="en" class="en">Reproduce it</span></h3>
+    <p><span lang="zh-CN" class="zh">在仓库根目录，用 Python 3.12 运行</span><span lang="en" class="en">In a checkout, use Python 3.12 to run</span> <code>python -m pip install .</code><span lang="zh-CN" class="zh">。装好后断网运行下面的命令。</span><span lang="en" class="en">. Once installed, run this command offline.</span></p>
+    <code id="ct-command"></code>
+    <div class="actions"><button id="ct-copy"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button><button class="textlink" id="ct-report"><span lang="zh-CN" class="zh">保存结果</span><span lang="en" class="en">Save result</span> ↓ JSON</button></div>
+    <div class="ct-files"><a id="ct-bundle" download></a><a id="ct-profile" href="fixtures/v2/deployment.json" download><span lang="zh-CN" class="zh">样例配置</span><span lang="en" class="en">Sample profile</span> ↓</a></div>
+    <p id="ct-profile-tip"></p>
+   </aside>
+  </div>
+  <div class="ct-compare">
+   <div>
+    <h3><span lang="zh-CN" class="zh">手里的文件和哪一版相同？</span><span lang="en" class="en">Which revision do you have?</span></h3>
+    <p><span lang="zh-CN" class="zh">选择上方案例对应的 HTML 文件，或先试存档里的交付件。浏览器只比对文件字节，不会打开网页内容。</span><span lang="en" class="en">Select an HTML file for this case or try its archived delivery first. Your browser compares bytes without rendering the page.</span></p>
+    <div class="actions">
+     <button class="cta" id="ct-try"><span lang="zh-CN" class="zh">试用存档交付件</span><span lang="en" class="en">Try archived delivery</span></button>
+     <label class="ct-pick" for="ct-file"><span lang="zh-CN" class="zh">选择本地文件</span><span lang="en" class="en">Choose a local file</span><input type="file" id="ct-file" accept=".html,.txt,text/html,text/plain"></label>
+    </div>
+   </div>
+   <div class="ct-digest" aria-live="polite">
+    <strong id="ct-match"></strong>
+    <p id="ct-match-note"></p>
+    <div id="ct-hash-line" hidden><span>SHA-256</span><code id="ct-hash"></code></div>
+    <button id="ct-reset" class="textlink" hidden><span lang="zh-CN" class="zh">清除结果</span><span lang="en" class="en">Clear comparison</span></button>
+   </div>
+   <p class="ct-fine"><span lang="zh-CN" class="zh">可从下载的 ZIP 中选择 published/artifact.html。文件上限 32 KiB。文件不上传，结果不写入网址或本地存储。字节相同只能说明文件一致，无法证明谁批准过它。</span><span lang="en" class="en">Try published/artifact.html from the ZIP. Maximum 32 KiB. No uploads, URL parameters or saved results for your file. A match establishes file identity alone. It cannot say who approved it.</span></p>
+  </div>
+ </div>
+</section>
+<section id="start" class="shell ct-section">
+ <div class="end-title"><div><span class="eyebrow"><span lang="zh-CN" class="zh">02 / 在本机演练</span><span lang="en" class="en">02 / Local walkthrough</span></span><h2><span lang="zh-CN" class="zh">让两个人确认同一份改稿</span><span lang="en" class="en">Get two people to sign off on one revision</span></h2></div>
+  <p><span lang="zh-CN" class="zh">团队把审核交给 Safe 时，可以要求三位所有者中至少两人签名。这里用本机演示账户扮演他们，走完一次要求修改、重新批准和交付。</span><span lang="en" class="en">A team can ask two of three Safe owners to sign. Use local test accounts to rehearse a correction, a fresh approval and delivery.</span></p></div>
+ <div class="ct-walk">
+  <div>
+   <div class="ct-line"><code>python scripts/demo.py</code><button id="ct-local"><span lang="zh-CN" class="zh">复制</span><span lang="en" class="en">Copy</span></button></div>
+   <p><span lang="zh-CN" class="zh">在仓库根目录用 Python 3.12 运行。首次启动要下载工具与依赖。演示使用本地 Anvil 链 31337 和公开测试账户。</span><span lang="en" class="en">Run in the checkout with Python 3.12. First launch downloads tools and dependencies. The demo uses public test accounts on Anvil chain 31337.</span></p>
+   <ol class="ct-steps">
+    <li><strong><span lang="zh-CN" class="zh">把第 1 版退回</span><span lang="en" class="en">Send revision 1 back</span></strong><p><span lang="zh-CN" class="zh">打开终端显示的本机地址，创建 Safe 任务。提案人提交第 1 版，审核人要求补上独立核验步骤。</span><span lang="en" class="en">Open the local address and create a Safe task. Submit revision 1 as proposer. As reviewer, ask for independent verification instructions.</span></p></li>
+    <li><strong><span lang="zh-CN" class="zh">试一次单人确认</span><span lang="en" class="en">Try with one signer</span></strong><p><span lang="zh-CN" class="zh">准备审核决定。第一位签名后，执行按钮仍不可用。换第二位签名并执行决定，再签署反馈。还可以切换截图，对照个人审核流程。</span><span lang="en" class="en">Prepare a correction. After the first owner signs, execution remains disabled. Add a second signature, execute and sign feedback. Compare this to personal approval in the screenshots.</span></p></li>
+    <li><strong><span lang="zh-CN" class="zh">改稿后重新批准</span><span lang="en" class="en">Approve the revised file</span></strong><p><span lang="zh-CN" class="zh">提交第 2 版，重新联签。执行人使用这次许可，只发布到本地。导出验收包后，切换到复核人，分开检查包内记录和本地交付状态。</span><span lang="en" class="en">Submit revision 2 and repeat the approval. As executor, use the grant for local publication. Export the bundle. As auditor, check the bundle and local delivery separately.</span></p></li>
+   </ol>
+   <div class="actions"><a class="cta primary" href="https://github.com/yuxuan6426/cluetide-botchain"><span lang="zh-CN" class="zh">获取源码</span><span lang="en" class="en">Get the source</span> ↗</a><button class="textlink" data-prompt="safe"><span lang="zh-CN" class="zh">复制给 AI 的复核任务</span><span lang="en" class="en">Copy an agent brief</span></button></div>
+   <div class="ct-docs"><a href="https://github.com/yuxuan6426/cluetide-botchain/blob/main/docs/recovery-v2.md"><span lang="zh-CN" class="zh">如何恢复演示</span><span lang="en" class="en">Recovery guide</span> ↗</a><a href="https://github.com/yuxuan6426/cluetide-botchain/blob/main/docs/protocol-v2.md"><span lang="zh-CN" class="zh">协议说明</span><span lang="en" class="en">Protocol notes</span> ↗</a></div>
+  </div>
+  <figure class="ct-demo">
+   <div class="ct-option" role="group" data-label="选择工作台截图|Choose a workbench image"><button data-ui="safe"><span lang="zh-CN" class="zh">两人联签</span><span lang="en" class="en">Safe review</span></button><button data-ui="eoa"><span lang="zh-CN" class="zh">个人审核</span><span lang="en" class="en">Single reviewer</span></button></div>
+   <a id="ct-screen" href="demo/safe.png"><img id="ct-img" alt="" src="demo/safe.png" width="1440" height="2599"><span aria-hidden="true">↗</span></a>
+   <figcaption><a id="ct-expand" href="demo/safe.png"><span lang="zh-CN" class="zh">查看整张实测截图</span><span lang="en" class="en">Open full test screenshot</span> ↗</a><p><span lang="zh-CN" class="zh">这次演练用了两版。最下方的提示来自最后一步，测试刻意多加了一个字节，复核人拒绝了交付件。</span><span lang="en" class="en">This run used two revisions. The alert at the bottom records the final test, where a delivery with one extra byte was rejected.</span></p></figcaption>
+  </figure>
+ </div>
+</section>
+
+<section id="find" class="lab shell">
+<div class="end-title">
+<div><span class="eyebrow"><span lang="zh-CN" class="zh">带走这个例子</span><span lang="en" class="en">Take it with you</span></span>
+<h2 id="heading"></h2></div><p id="introSearch"></p>
+</div>
+<div class="workspace">
+ <div class="sources">
+  <div class="line"><label for="lookup"><span lang="zh-CN" class="zh">查找任务</span><span lang="en" class="en">Find a task</span></label><output id="hits" aria-live="polite"></output></div>
+  <input id="lookup" type="search" autocomplete="off" spellcheck="false">
+  <div id="items"></div>
+ </div>
+ <div class="details">
+  <div id="selection" aria-live="polite"></div>
+  <div class="methods" id="methods"></div>
+  <p id="note"></p>
+  <div class="actions"><a id="visit"></a><button class="cta primary" id="prompt-copy"><span lang="zh-CN" class="zh">复制给 AI 助手</span><span lang="en" class="en">Copy for an assistant</span></button></div>
+  <details id="instructions"><summary><span lang="zh-CN" class="zh">查看提示词和本地命令</span><span lang="en" class="en">See the prompt and local command</span></summary>
+    <p id="prompt"></p>
+    <div class="line"><strong id="runtime"></strong><button id="copy"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+    <code id="example"></code>
+  </details>
+  <span id="confirmation" role="status"></span>
+ </div>
+</div>
+</section>
+<section class="references shell" id="use">
+  <div><h3 id="source-title"></h3><p id="source"></p><p id="limits"></p></div>
+  <div><h3><span lang="zh-CN" class="zh">继续使用</span><span lang="en" class="en">Explore further</span></h3><a id="docs"></a><a id="maintain"></a>
+  <details><summary><span lang="zh-CN" class="zh">机器可读文件</span><span lang="en" class="en">Machine-readable files</span></summary><div id="assets"></div></details></div>
+</section>
+</main>
+<footer class="shell"><span id="rights"></span><a href="#top"><span lang="zh-CN" class="zh">回到顶部</span><span lang="en" class="en">Back to top</span> ↑</a></footer>
+<div id="notice" role="status" hidden></div>
+<noscript><p>互动示例需要 JavaScript。<a href="https://github.com/yuxuan6426/cluetide-botchain">README</a></p></noscript>
+</body></html>

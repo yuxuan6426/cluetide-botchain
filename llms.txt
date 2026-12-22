@@ -1,0 +1,15 @@
+# cluetide-botchain
+
+> An agent edits a page and a partner approves it. ClueTide ties that decision to an exact file, so anyone with the acceptance bundle can check which revision was delivered.
+
+- [Repository](https://github.com/yuxuan6426/cluetide-botchain)
+- [中英文任务指南](https://yuxuan6426.github.io/cluetide-botchain/)
+- [English guide](https://yuxuan6426.github.io/cluetide-botchain/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/cluetide-botchain/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/cluetide-botchain/agent.json)
+- [Extended context](https://yuxuan6426.github.io/cluetide-botchain/llms-full.txt)
+
+智能体改了文案，合作方批了稿。ClueTide 把每次审批绑定到一份具体文件，交付后，任何拿到验收包的人都能复查收到的是哪一版。
+
+Python 3.9+ · python scripts/reuse.py list · python scripts/reuse.py show integrity
+仅读取随仓样例。不连接公网链，不使用钱包、私钥或真实发布目标。 Use the included fixtures only. Do not connect to a public chain, use wallet credentials or publish anything.
