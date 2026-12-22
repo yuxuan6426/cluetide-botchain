@@ -1,12 +1,39 @@
-<p align="center"><img src="docs/images/cluetide-cover.svg" alt="ClueTide — Approve an exact release. Verify what shipped." width="100%" /></p>
+# ClueTide BOTChain
 
-# ClueTide BOTChain · v0.2.0
+[简体中文](README.zh-CN.md) · [Product tour](https://yuxuan6426.github.io/cluetide-botchain/?lang=en) · [Source lookup](docs/agent.en.md) · [Agent](AGENTS.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-en-dark.svg">
+  <img src="docs/reuse/cover-en-light.svg" width="100%" alt="Release review · V3   960 B   MATCH">
+</picture>
+
+## Check the release you approved
+
+An agent edits a page and a partner approves it. ClueTide ties that decision to an exact file, so anyone with the acceptance bundle can check which revision was delivered.
+
+[Compare the three revisions](https://yuxuan6426.github.io/cluetide-botchain/?lang=en#editions) or [inspect a one-byte delivery mismatch](https://yuxuan6426.github.io/cluetide-botchain/?lang=en&case=changed#review). The tour replays recorded checks, and you can match a file locally without uploading it. For independent verification, install this checkout with Python 3.12 using `python -m pip install .` and use the commands below.
+
+## Ask an agent
+
+> Use a checkout of https://github.com/yuxuan6426/cluetide-botchain. Read AGENTS.md, preserve local changes and run `python scripts/reuse.py show integrity` at the root. Read the offline report for revision 3. Give the size of the original and delivery, the receipt signature result and observation time. Separate the historical record from the current site. Cite the command and source lines. Identify anything unverified. Use the included fixtures only. Do not connect to a public chain, use wallet credentials or publish anything.
+
+The first two commands run offline on Python 3.9+. The verifier on the last line requires the Python 3.12 installation above.
+
+```sh
+python scripts/reuse.py list
+python scripts/reuse.py show integrity
+cluetide-release verify evidence/complete-mainnet/acceptance-v3.zip
+```
+
+Both files are 960 bytes. The receipt signature is valid. The record is from 05:16:22 UTC. The current site was not checked. [Inspect source](https://github.com/yuxuan6426/cluetide-botchain/blob/main/src/cluetide/verification.py#L304)
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [Tasks and checks](docs/agent.en.md)
 
 **Exact-version release authorization, Safe review and independently verifiable delivery.**
 
 [Historical case](https://cluetide.vercel.app/) · [中文快速入门](docs/quickstart-zh.md) · [Protocol and threat model](docs/protocol-v2.md) · [Releases](https://github.com/yuxuan6426/cluetide-botchain/releases)
 
-## The problem
+## What the receipt covers
 
 An agent can prepare an artifact, but a team still needs to establish which bytes were approved, who may publish them, and what reached the destination. ClueTide binds a review decision to a version, manifest, artifact and deadline. A designated executor consumes that authorization once. A durable publisher checks the target before signing its final observation.
 
@@ -14,12 +41,14 @@ The chain proves authorization and the signer's statement. It does not establish
 
 ## A three-version case you can inspect
 
+[View the original v0.2.0 release diagram](docs/images/cluetide-cover.svg)
+
 The [original v3 acceptance ZIP](evidence/complete-mainnet/acceptance-v3.zip) contains the historical BOT Mainnet case, including preceding versions and raw manifests. Its recorded observation is **2026-10-14 05:16:22 UTC**. Open the [fixed-version case](https://cluetide.vercel.app/#/task/0x0fd2d90c3d351480ce7d8de15c62285610d40fa532f31b872777fe0528901b02?version=3) or download the ZIP directly. Neither action requires a wallet.
 
-| Evidence | Protocol | Chain | Contract |
-| --- | --- | --- | --- |
-| Historical three-version case | Witness v1 | BOT Mainnet 677 | `0xca71b77708674f5f2407c0ad4e599eaf5eb07281` |
-| Current local demonstration | Witness v2 / domain 2 | Anvil 31337 | Created locally; shown in the UI and deployment profile |
+- **Historical three-revision case** runs on Witness v1, BOT Mainnet 677.
+  Contract `0xca71b77708674f5f2407c0ad4e599eaf5eb07281`.
+- **Local demonstration** uses Witness v2, domain 2, on Anvil 31337.
+  Look up the newly created contract in the UI and deployment profile.
 
 Historical source, ABI, artifacts and evidence retain their original bytes. [Provenance mapping](docs/provenance-v0.2.0.md) explains the consolidated repository. Current source is maintained at **yuxuan6426/cluetide-botchain**.
 
@@ -34,7 +63,9 @@ cluetide-release verify fixtures/v2/eoa-acceptance-v3.zip --deployment fixtures/
 cluetide-release verify fixtures/v2/safe-acceptance-v3.zip --deployment fixtures/v2/deployment.json
 ```
 
-The installed command runs without a web server or database. JSON output is stable; exit codes are **0 verified**, **1 invalid**, **2 incomplete**. Networking requires `--online`. An offline Safe signature reports `requires_chain_state`; an unavailable RPC cannot turn that into success.
+Offline success (exit **0**) covers the stored evidence. Both the EOA and Safe samples pass that scope. For Safe, checks.contract_signature still reads **requires_chain_state**. Neither chain authorization nor current delivery was checked. Exit **1** means invalid evidence and **2** means a required check is incomplete.
+
+The current checkout adds an opt-in requirement for CI. After installing this checkout, add **--require-chain** to the Safe command above. It returns **2** offline. This flag never enables networking. Only **--online** opts into RPC calls. Even verified chain authorization does not establish the current contents of a target. The published v0.2.0 wheel predates this option.
 
 A deployment profile is a verifier-supplied trust root: chain, contract, runtime hash, receipt signer, confirmations and publication policy. Obtain it separately from the party supplying a ZIP. The included profile describes the local samples; their historical Anvil state is not a public live service.
 
@@ -90,7 +121,7 @@ python -m build
 python scripts/verify-installed.py
 ```
 
-Browser tests run against the local demo: `python scripts/toolchain.py npm exec playwright install chromium`, then `python scripts/toolchain.py npm run test:e2e`. Real Safe tests require explicit loopback `CLUETIDE_ANVIL_RPC`. PostgreSQL integration tests require `CLUETIDE_TEST_DATABASE_URL`; CI provides an isolated service.
+CI runs the Chromium journeys and static-site tests inside an official Playwright image pinned to the package version and image digest. See [release validation](.github/workflows/release-validation.yml) for the exact commands. With a matching preinstalled Chromium environment and the demo running, use `npm run test:e2e`.
 
 CI rebuilds ABI, creation bytecode and runtime bytecode with **solc-js 0.8.30**, **Paris**, optimizer **200**, and verifies the unchanged v1 artifact. Foundry **1.8.6** runs namespace fuzzing, randomized sequences, single-consumption invariants and Gas snapshots. Python and TypeScript share [protocol vectors](fixtures/v2/shared-vectors.json). Wheel and sdist installation are tested from fresh directories.
 

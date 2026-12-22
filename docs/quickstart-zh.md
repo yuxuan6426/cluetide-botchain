@@ -38,4 +38,6 @@ cluetide-release verify cluetide-local-v2.zip --deployment deployment.json
 cluetide-release verify cluetide-local-v2.zip --deployment deployment.json --online
 ```
 
+普通离线核验返回 0，只说明包内证据通过。安装当前源码后，可以在核验命令末尾加 `--require-chain`。此时未确认链上授权会返回 2，文件不一致仍返回 1。这一选项不会开启网络，也不核对目标网站现状。已发布的 v0.2.0 安装包不含此选项。
+
 部署配置需要作为独立可信来源核对。Safe 反馈离线显示 `requires_chain_state`，联网时在记录区块执行 ERC-1271 校验。真实网络 v2 部署和生产写入切换见 [迁移说明](deployment-v2.md)。

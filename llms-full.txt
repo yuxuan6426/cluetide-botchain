@@ -1,0 +1,70 @@
+# cluetide-botchain
+
+> An agent edits a page and a partner approves it. ClueTide ties that decision to an exact file, so anyone with the acceptance bundle can check which revision was delivered.
+
+- [Repository](https://github.com/yuxuan6426/cluetide-botchain)
+- [中英文任务指南](https://yuxuan6426.github.io/cluetide-botchain/)
+- [English guide](https://yuxuan6426.github.io/cluetide-botchain/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/cluetide-botchain/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/cluetide-botchain/agent.json)
+- [Extended context](https://yuxuan6426.github.io/cluetide-botchain/llms-full.txt)
+
+智能体改了文案，合作方批了稿。ClueTide 把每次审批绑定到一份具体文件，交付后，任何拿到验收包的人都能复查收到的是哪一版。
+
+Python 3.9+ · python scripts/reuse.py list · python scripts/reuse.py show integrity
+仅读取随仓样例。不连接公网链，不使用钱包、私钥或真实发布目标。 Use the included fixtures only. Do not connect to a public chain, use wallet credentials or publish anything.
+
+## integrity · 回执里的第 3 版和交付件相同吗？ / Did the delivered bytes match revision 3?
+
+[src/cluetide/verification.py](https://github.com/yuxuan6426/cluetide-botchain/blob/main/src/cluetide/verification.py#L304)
+python scripts/reuse.py show integrity
+2026 年 10 月 14 日记录的合作发布页有三份原稿，交付件对应第 3 版。 The partner launch archive recorded three revisions on 14 October 2026. The stored delivery matches revision 3.
+两份文件均为 960 字节，回执签名有效。记录时间为 05:16:22 UTC，未复查现站。 Both files are 960 bytes. The receipt signature is valid. The record is from 05:16:22 UTC. The current site was not checked.
+
+## safe · 两人已签，离线还缺什么？ / What remains after two Safe approvals?
+
+[src/cluetide/review_v2.py](https://github.com/yuxuan6426/cluetide-botchain/blob/main/src/cluetide/review_v2.py#L112)
+python scripts/reuse.py show safe
+收据签名与合约账户的反馈签名要分开核实。 Separate the receipt signer from the contract account that endorsed feedback.
+回执通过。合约签名为 requires_chain_state，链上授权和当前交付均为 not_checked。 The receipt passes. The contract signature requires_chain_state. Authorization and live delivery both read not_checked.
+
+## strict · 流水线何时应暂停？ / When should a pipeline pause?
+
+[src/cluetide/verification.py](https://github.com/yuxuan6426/cluetide-botchain/blob/main/src/cluetide/verification.py#L468)
+python scripts/reuse.py show strict
+离线核对文件可以成功。要求核实链上授权时，同一份包会返回待核对。 The same package can pass an integrity check and still need confirmation when authorization is required.
+完整性检查返回 0，加上要求返回 2。网络保持关闭，不能据此执行发布。 The integrity check exits 0 and the chain requirement exits 2. No network access or release is authorized.
+
+## changed · 交付件多一个字节会怎样？ / What if delivery has one extra byte?
+
+[src/cluetide/verification.py](https://github.com/yuxuan6426/cluetide-botchain/blob/main/src/cluetide/verification.py#L359)
+python scripts/reuse.py show changed
+样例交付件多了一个字节。核验器在比较原稿和已存交付件时停止。 The sample delivery is one byte longer. Verification stops at the stored artifact comparison.
+退出 1，报错 Delivered artifact differs。原稿 170 字节，交付件 171 字节。 Exit 1 with Delivered artifact differs. The original is 170 bytes and the delivery 171 bytes.
+
+## profile · 为什么还需要独立的部署配置？ / Why supply a separate deployment profile?
+
+[src/cluetide/deployment.py](https://github.com/yuxuan6426/cluetide-botchain/blob/main/src/cluetide/deployment.py#L37)
+python scripts/reuse.py show profile
+核验人另行提供链、合约地址、运行代码摘要和回执签发者。 The verifier supplies the chain, contract address, runtime digest and receipt signer separately.
+样例对应本地 31337。另一部署需要独立来源，包括确认数和发布策略。 The sample is for local chain 31337. Other deployments need independent trust inputs, including confirmations and policy.
+
+## recover · 发布中断后怎样避免重复写入？ / How can a publisher resume safely?
+
+[docs/recovery-v2.md](https://github.com/yuxuan6426/cluetide-botchain/blob/main/docs/recovery-v2.md#L9)
+python scripts/reuse.py show recover
+一次授权与一次尝试对应。恢复前先看目标和已经保留的状态。 One grant is tied to an attempt. Recovery begins with the target and retained state.
+保留链状态、部署配置和本次尝试的标记，先核对目标，再判断能否继续。 Keep chain state, configuration and the attempt marker. Reconcile the target before resuming.
+
+## originals · 迁移仓库时怎样保留旧回执？ / How do receipts survive a repository rename?
+
+[tests/test_review_gate.py](https://github.com/yuxuan6426/cluetide-botchain/blob/main/tests/test_review_gate.py#L71)
+python scripts/reuse.py show originals
+早期双版本记录中的原始网址属于当时获批的内容。 The two-revision archive includes the exact URLs approved at the time.
+8 份记录相符。保留证据中的旧网址，在文档中指向当前项目。 All eight match. Keep historical URLs inside evidence and use current project links in documentation.
+
+合作发布页是 2026 年 10 月 14 日的历史记录。联签与个人审核样例来自本地链 31337。工作台截图是另一次双版本演练。 The launch archive is dated 14 October 2026. Safe and personal review fixtures use local chain 31337. The workbench images come from a separate two-revision run.
+
+文件比对只在当前浏览器完成。页面不连接钱包、不发交易，也不确认当前在线内容。 File comparison stays in this browser. No wallet, transactions or checks of the current live site.
+
+ClueTide · 源码采用 MIT 许可。第三方组件各自保留原许可。 ClueTide · MIT source. Third-party components keep their licenses.

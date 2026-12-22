@@ -279,7 +279,12 @@ def verify(payload: bytes, *, deployment: Deployment | None = None, online=False
         if "acceptance.json" in entries
         else None
     )
-    if not metadata or metadata.get("schema") == "cluetide.acceptance-bundle.v1":
+    if "acceptance.json" in entries:
+        require(
+            isinstance(metadata, dict) and isinstance(metadata.get("schema"), str),
+            "Invalid acceptance metadata",
+        )
+    if metadata is None or metadata.get("schema") == "cluetide.acceptance-bundle.v1":
         if metadata:
             import json
             from importlib.resources import files
@@ -382,6 +387,7 @@ def verify(payload: bytes, *, deployment: Deployment | None = None, online=False
             "File digest mismatch",
         )
         names.add(name)
+    require(isinstance(metadata.get("observed_at"), str), "Invalid observation time")
     datetime.fromisoformat(metadata["observed_at"].replace("Z", "+00:00"))
     result = {
         "verifier_version": "0.2.0",
@@ -420,12 +426,12 @@ def verify(payload: bytes, *, deployment: Deployment | None = None, online=False
                 and attempt[4] == (1 if receipt["status"] == "succeeded" else 2),
                 "On-chain receipt differs",
             )
-            result["current_chain_verified"] = True
-            result["checks"]["chain_authorization"] = "verified"
             if contract_signature == "requires_chain_state":
                 for record in strict_json(entries["feedback.json"]):
                     verify_feedback(record, task, deployment, chain=chain)
                 result["checks"]["contract_signature"] = "verified_at_recorded_block"
+            result["current_chain_verified"] = True
+            result["checks"]["chain_authorization"] = "verified"
         except Exception as error:
             result["status"] = "incomplete"
             result["checks"]["chain_authorization"] = "unverified"
@@ -444,6 +450,11 @@ def main():
     command.add_argument("package", type=Path)
     command.add_argument("--deployment", type=Path)
     command.add_argument("--online", action="store_true")
+    command.add_argument(
+        "--require-chain",
+        action="store_true",
+        help="Exit 2 unless chain authorization was verified. Does not enable networking.",
+    )
     args = parser.parse_args()
     try:
         require(
@@ -454,6 +465,13 @@ def main():
             deployment=Deployment.load(args.deployment) if args.deployment else None,
             online=args.online,
         )
+        if args.require_chain and not (
+            result.get("current_chain_verified") is True
+            and result["checks"].get("chain_authorization") == "verified"
+            and result["checks"].get("contract_signature")
+            in {"not_applicable", "verified_at_recorded_block"}
+        ):
+            result = {**result, "status": "incomplete", "required_check": "chain_authorization"}
         print(json.dumps(result, ensure_ascii=True, indent=2))
         return 0 if result["status"] == "verified" else 2
     except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile) as error:

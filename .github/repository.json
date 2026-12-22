@@ -1,0 +1,24 @@
+{
+  "repository": "yuxuan6426/cluetide-botchain",
+  "homepage": "https://cluetide.vercel.app/",
+  "description": "Verify the exact release an agent delivered. Compare historical evidence, inspect Safe approvals and rehearse locally with Python and Anvil.",
+  "topics": [
+    "ai-agents",
+    "artifact-verification",
+    "blockchain",
+    "evm",
+    "python",
+    "release-management",
+    "smart-contracts",
+    "agentic-workflows",
+    "software-supply-chain",
+    "ethereum",
+    "solidity",
+    "safe-smart-account",
+    "erc-1271",
+    "typescript",
+    "foundry",
+    "evidence",
+    "offline-verification"
+  ]
+}

@@ -12,11 +12,21 @@
   "dependencies": {
     "@safe-global/protocol-kit": "8.0.7",
     "@safe-global/safe-contracts": "1.4.1",
-    "viem": "2.57.4"
+    "viem": "2.58.15"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
     "solc": "0.8.30"
   },
-  "engines": {"node": "24.x"}
+  "engines": {
+    "node": "24.x"
+  },
+  "overrides": {
+    "solc": {
+      "tmp": "0.2.7"
+    },
+    "@safe-global/safe-contracts": {
+      "ethers": "6.18.0"
+    }
+  }
 }
