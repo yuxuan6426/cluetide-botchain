@@ -1,138 +1,106 @@
-# ClueTide BOTChain
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-zh-light.svg" />
+    <img alt="ClueTide BOTChain — 精确版本发布授权、Safe 多签评审与独立离线验真工具链" src="docs/assets/cover-zh-light.svg" width="100%" />
+  </picture>
+</p>
 
-[简体中文](README.zh-CN.md) · [Product tour](https://yuxuan6426.github.io/cluetide-botchain/?lang=en) · [Source lookup](docs/agent.en.md) · [Agent](AGENTS.md)
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://cluetide.vercel.app/">线上实证应用 (cluetide.vercel.app)</a> · <a href="https://yuxuan6426.github.io/cluetide-botchain/">在线验证产品页</a> · <a href="docs/quickstart-zh.md">中文快速入门</a> · <a href="https://github.com/yuxuan6426/eve-of-rsi">生生 · Eve of RSI (ASC 2.0 v2.2)</a>
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-en-dark.svg">
-  <img src="docs/reuse/cover-en-light.svg" width="100%" alt="Release review · V3   960 B   MATCH">
-</picture>
+<p align="center">
+  <img alt="Release v0.2.0" src="https://img.shields.io/badge/Release-v0.2.0-C2410C?style=flat-square" />
+  <img alt="Safe 1.4.1" src="https://img.shields.io/badge/Reviewer-EOA%20%2B%20Safe%201.4.1%20(2--of--3)-1E3A5F?style=flat-square" />
+  <img alt="Python 3.12 + Foundry" src="https://img.shields.io/badge/Verifier-Python%203.12%20%2B%20Foundry-0F172A?style=flat-square" />
+  <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-334155?style=flat-square" />
+</p>
 
-## Check the release you approved
+---
 
-An agent edits a page and a partner approves it. ClueTide ties that decision to an exact file, so anyone with the acceptance bundle can check which revision was delivered.
+> **「把合作伙伴的审批锁死到确切字节、清单哈希与截止期——任何人拿到验收包都能在无钱包离线状态下独立验真。」**
+>
+> **Agent 替团队准备发布产物时，最难证明的三件事是：审过的究竟是哪几个字节、谁有权执行一次性发布、以及最终落地目标是否被篡改过哪怕 1 个字节。**
 
-[Compare the three revisions](https://yuxuan6426.github.io/cluetide-botchain/?lang=en#editions) or [inspect a one-byte delivery mismatch](https://yuxuan6426.github.io/cluetide-botchain/?lang=en&case=changed#review). The tour replays recorded checks, and you can match a file locally without uploading it. For independent verification, install this checkout with Python 3.12 using `python -m pip install .` and use the commands below.
+**ClueTide BOTChain（`v0.2.0`）** 将审批决策绑定到确切版本、清单哈希、制品与截止期，支持 **EOA** 与真实 **Safe 1.4.1（3 签 2 多签，Protocol Kit 8.0.7 + ERC-1271）** 评审，由指定执行者一次性消费授权并签发观测回执；独立验真器 `cluetide-release verify` 分别报告文件完整性、EOA 签名、合约签名、链上授权与当前交付状态。
 
-## Ask an agent
+> **保留历史主网三版本实证直链（无需钱包直接查阅）**：
+> - **在线实证站点**：[https://cluetide.vercel.app/](https://cluetide.vercel.app/)
+> - **固定 v3 版本实证任务直链（2026-10-14 05:16:22 UTC · BOT Mainnet 677）**：[https://cluetide.vercel.app/#/task/0x0fd2d90c3d351480ce7d8de15c62285610d40fa532f31b872777fe0528901b02?version=3](https://cluetide.vercel.app/#/task/0x0fd2d90c3d351480ce7d8de15c62285610d40fa532f31b872777fe0528901b02?version=3)
+> - **原始 v3 验收包**：[evidence/complete-mainnet/acceptance-v3.zip](evidence/complete-mainnet/acceptance-v3.zip)（合约 `0xca71b77708674f5f2407c0ad4e599eaf5eb07281`，原件与交付均为 `960 B`）
 
-> Use a checkout of https://github.com/yuxuan6426/cluetide-botchain. Read AGENTS.md, preserve local changes and run `python scripts/reuse.py show integrity` at the root. Read the offline report for revision 3. Give the size of the original and delivery, the receipt signature result and observation time. Separate the historical record from the current site. Cite the command and source lines. Identify anything unverified. Use the included fixtures only. Do not connect to a public chain, use wallet credentials or publish anything.
+## 为什么要用它？你能直接获得的 4 个好处
 
-The first two commands run offline on Python 3.9+. The verifier on the last line requires the Python 3.12 installation above.
+- **1. 审的是 v2、发的却是 v3，事后扯皮无据 → 审批锁死精确字节与一次性消费**
+  版本、清单、制品哈希与截止期链上绑定，执行者仅能消费一次授权，杜绝版本调包与重放发布。
+- **2. 团队审批需要多人共签 → 原生支持 Safe 1.4.1（2-of-3）评审**
+  本地即可完成两签执行、ERC-1271 修订意见验签与 `ExecutionSuccess` 内层成功核验，无需依赖外部 Safe Transaction Service。
+- **3. 验真门槛高、要求装钱包连公链 → 独立 CLI 离线一字节防篡改**
+  `cluetide-release verify` 零钱包离线核验（`exit 0` 通过、`exit 1` 一字节篡改即拒、`exit 2` 必检项缺失），`--require-chain` 专为 CI 门禁提供且不隐式联网。
+- **4. 协议与合约难跨语言对齐 → Foundry 模糊测试 + Python/TS 共享向量**
+  内置 `python scripts/demo.py` 一键本地闭环（Anvil + Witness v2 + 官方 Safe + 隔离发布器），Python 与 TypeScript 共享 [protocol vectors](fixtures/v2/shared-vectors.json)。
 
-```sh
-python scripts/reuse.py list
-python scripts/reuse.py show integrity
-cluetide-release verify evidence/complete-mainnet/acceptance-v3.zip
+## AI-Native 一键接入（复制给任意 Coding Agent）
+
+```text
+请使用 https://github.com/yuxuan6426/cluetide-botchain 的本地副本完成离线 v3 验收包复核与 1 字节防篡改验证。
+
+【参考来源】
+- 仓库主页：https://github.com/yuxuan6426/cluetide-botchain
+- 线上历史实证：https://cluetide.vercel.app/#/task/0x0fd2d90c3d351480ce7d8de15c62285610d40fa532f31b872777fe0528901b02?version=3
+- 代理约定：https://github.com/yuxuan6426/cluetide-botchain/blob/main/AGENTS.md
+- 协议与威胁模型：https://github.com/yuxuan6426/cluetide-botchain/blob/main/docs/protocol-v2.md
+
+【执行步骤】
+1. 克隆仓库并阅读 AGENTS.md（保留已有改动；严禁连接公链、使用真实钱包凭据或发起对外发布）。
+2. 运行离线复核（Python 3.9+ 可查摘要，Python 3.12 安装后可执行独立验真器）：
+   python scripts/reuse.py show integrity
+   python -m pip install .
+   cluetide-release verify evidence/complete-mainnet/acceptance-v3.zip
+   cluetide-release verify fixtures/v2/tampered-acceptance.zip --deployment fixtures/v2/deployment.json
+3. 核对 v3 原件与交付字节（均 960 B）、回执签名与观测时间（05:16:22 UTC），区分历史记录与当前站点状态，并确认 1 字节篡改样例返回 exit 1。
 ```
 
-Both files are 960 bytes. The receipt signature is valid. The record is from 05:16:22 UTC. The current site was not checked. [Inspect source](https://github.com/yuxuan6426/cluetide-botchain/blob/main/src/cluetide/verification.py#L304)
+## 它是怎么运转的？（提案、多签授权、单次发布与离线验真闭环）
 
-[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [Tasks and checks](docs/agent.en.md)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/workflow-zh-light.svg" />
+    <img alt="ClueTide 从制品清单提交、EOA/Safe 多签审批、一次性执行发布到离线一字节防篡改验证闭环" src="docs/assets/workflow-zh-light.svg" width="92%" />
+  </picture>
+</p>
 
-**Exact-version release authorization, Safe review and independently verifiable delivery.**
+1. **三版本对照与 1 字节检验**：可在 [在线验证产品页](https://yuxuan6426.github.io/cluetide-botchain/) 对照三版本演化与 1 字节偏差，或在 [cluetide.vercel.app](https://cluetide.vercel.app/) 查看历史实证应用。
+2. **本地完整演示**：`python scripts/demo.py` 启动 `http://127.0.0.1:8787`、Anvil、Witness v2 与官方 Safe 1.4.1，免 Docker、免浏览器钱包走通 EOA 与 Safe 完整角色流转（状态与日志留在 `.local-demo/`）。
+3. **严格分层退出码**：离线成功返回 `0`、无效或被篡改返回 `1`、要求链上态（`--require-chain`）但未检完返回 `2`；仅显式传 `--online` 才发 RPC。
 
-[Historical case](https://cluetide.vercel.app/) · [中文快速入门](docs/quickstart-zh.md) · [Protocol and threat model](docs/protocol-v2.md) · [Releases](https://github.com/yuxuan6426/cluetide-botchain/releases)
+## 3 分钟亲自上手（Python 3.12）
 
-## What the receipt covers
-
-An agent can prepare an artifact, but a team still needs to establish which bytes were approved, who may publish them, and what reached the destination. ClueTide binds a review decision to a version, manifest, artifact and deadline. A designated executor consumes that authorization once. A durable publisher checks the target before signing its final observation.
-
-The chain proves authorization and the signer's statement. It does not establish business quality or make an external file permanently available. The verifier reports file integrity, EOA signatures, contract-account signatures, chain authorization and current delivery separately.
-
-## A three-version case you can inspect
-
-[View the original v0.2.0 release diagram](docs/images/cluetide-cover.svg)
-
-The [original v3 acceptance ZIP](evidence/complete-mainnet/acceptance-v3.zip) contains the historical BOT Mainnet case, including preceding versions and raw manifests. Its recorded observation is **2026-10-14 05:16:22 UTC**. Open the [fixed-version case](https://cluetide.vercel.app/#/task/0x0fd2d90c3d351480ce7d8de15c62285610d40fa532f31b872777fe0528901b02?version=3) or download the ZIP directly. Neither action requires a wallet.
-
-- **Historical three-revision case** runs on Witness v1, BOT Mainnet 677.
-  Contract `0xca71b77708674f5f2407c0ad4e599eaf5eb07281`.
-- **Local demonstration** uses Witness v2, domain 2, on Anvil 31337.
-  Look up the newly created contract in the UI and deployment profile.
-
-Historical source, ABI, artifacts and evidence retain their original bytes. [Provenance mapping](docs/provenance-v0.2.0.md) explains the consolidated repository. Current source is maintained at **yuxuan6426/cluetide-botchain**.
-
-## Offline verification
-
-Python 3.12 is required. Install the wheel from the [v0.2.0 release](https://github.com/yuxuan6426/cluetide-botchain/releases/tag/v0.2.0), or install this checkout:
-
-```sh
+```bash
+git clone https://github.com/yuxuan6426/cluetide-botchain.git
+cd cluetide-botchain
 python -m pip install .
+
+# 离线核验历史主网 v3 验收包、本地 v2 EOA/Safe 样例与 1 字节篡改样例（预期 exit 1）
 cluetide-release verify evidence/complete-mainnet/acceptance-v3.zip
 cluetide-release verify fixtures/v2/eoa-acceptance-v3.zip --deployment fixtures/v2/deployment.json
 cluetide-release verify fixtures/v2/safe-acceptance-v3.zip --deployment fixtures/v2/deployment.json
-```
-
-Offline success (exit **0**) covers the stored evidence. Both the EOA and Safe samples pass that scope. For Safe, checks.contract_signature still reads **requires_chain_state**. Neither chain authorization nor current delivery was checked. Exit **1** means invalid evidence and **2** means a required check is incomplete.
-
-The current checkout adds an opt-in requirement for CI. After installing this checkout, add **--require-chain** to the Safe command above. It returns **2** offline. This flag never enables networking. Only **--online** opts into RPC calls. Even verified chain authorization does not establish the current contents of a target. The published v0.2.0 wheel predates this option.
-
-A deployment profile is a verifier-supplied trust root: chain, contract, runtime hash, receipt signer, confirmations and publication policy. Obtain it separately from the party supplying a ZIP. The included profile describes the local samples; their historical Anvil state is not a public live service.
-
-```sh
-# Expected exit code 1: one delivered byte was changed.
 cluetide-release verify fixtures/v2/tampered-acceptance.zip --deployment fixtures/v2/deployment.json
-```
 
-The compatibility entry remains `python scripts/agent_release.py verify-package --package FILE [--deployment PROFILE]`.
-
-## Local demonstration
-
-From a clean source checkout, run:
-
-```sh
+# 一键启动本地 Anvil + Safe 1.4.1 交互演示（http://127.0.0.1:8787）
 python scripts/demo.py
 ```
 
-Open **http://127.0.0.1:8787**. The command creates a project environment, installs locked Node dependencies, verifies pinned tool downloads, builds the frontend, starts Anvil, deploys the witness and official Safe contracts, and starts the isolated file publisher. It requires Python 3.12, initial network access and x86-64 Windows or Linux. Docker and a browser wallet are unnecessary.
+## 文档导航
 
-- State and logs stay under `.local-demo/`; tools stay under `.tools/`.
-- RPC and HTTP bind to loopback. Only public Anvil test identities are used.
-- Healthy instances are reused. Occupied ports produce an error; unrelated processes are never stopped.
-- Choose `--port 8788 --rpc-port 18546 --data .local-demo/second` for another instance.
-- `--skip-install` reuses an already prepared environment and frontend build.
-- [Recovery guide](docs/recovery-v2.md) explains durable target checks and saved chain state.
+- **[docs/quickstart-zh.md](docs/quickstart-zh.md)** · **[docs/demo-v0.2.0.md](docs/demo-v0.2.0.md)** · **[docs/interview-zh.md](docs/interview-zh.md)** — 中文快速入门、本地实演与技术答辩参考
+- **[docs/protocol-v2.md](docs/protocol-v2.md)** · **[docs/recovery-v2.md](docs/recovery-v2.md)** · **[docs/deployment-v2.md](docs/deployment-v2.md)** — v2 协议威胁模型、持久恢复与迁移清单
+- **[docs/provenance-v0.2.0.md](docs/provenance-v0.2.0.md)** · **[docs/release-v0.2.0/validation.md](docs/release-v0.2.0/validation.md)** — 历史溯源与 v0.2.0 工程验收记录
+- **[agent.json](agent.json)** · **[llms.txt](llms.txt)** · **[llms-full.txt](llms-full.txt)** · **[docs/agent.en.md](docs/agent.en.md)** — Coding Agent 机器索引
+- **发行版与生态**：[v0.2.0 Release](https://github.com/yuxuan6426/cluetide-botchain/releases/tag/v0.2.0) · [cluetide.vercel.app](https://cluetide.vercel.app/) · **[生生 · Eve of RSI (ASC 2.0 v2.2)](https://github.com/yuxuan6426/eve-of-rsi)**
 
-Select **Task owner** and create an EOA task. Switch to **Proposer**, submit v1, then use **Reviewer** to request correction and sign feedback. Submit the revised artifact and approve its exact version. Use **Executor** to consume, publish and record the receipt. **Independent verifier** can inspect offline checks, local chain/delivery checks, download evidence and reject a one-byte tamper.
+## 开源协议
 
-## Safe reviewer demonstration
-
-Create a **Safe task** and use the same workflow. The reviewer is a real **Safe 1.4.1** with three EOA owners and threshold two. **Protocol Kit 8.0.7** builds, signs and executes transactions locally. No Safe Transaction Service is required.
-
-Prepare approval, correction or revocation; sign with two distinct owners; execute. Pending signing data can be exported and imported. Browser and server validate the exact witness target, single zero-value CALL, calldata, nonce and signatures. The server also checks Safe `ExecutionSuccess`, the witness event, canonical block and corresponding state. Outer success with inner failure is rejected.
-
-Feedback uses Safe's official message wrapping and ERC-1271 magic-value validation. Observations record block number, block hash and time. Receipt signing remains EOA-based. Modules, nested contract owners, batches and delegatecall are outside the supported reviewer profile.
-
-[Actual local demonstration](docs/demo-v0.2.0.md) · [Chinese interview guide](docs/interview-zh.md)
-
-## Engineering evidence
-
-```sh
-python -m pip install -e ".[dev]" build
-python -m pytest tests -q
-python scripts/toolchain.py npm ci
-python scripts/toolchain.py npm run compile:check
-python scripts/toolchain.py node scripts/generate-config.mjs --check
-python scripts/toolchain.py forge test -vv
-python scripts/toolchain.py forge snapshot --check
-python scripts/toolchain.py npm --prefix frontend ci
-python scripts/toolchain.py npm --prefix frontend test
-python -m build
-python scripts/verify-installed.py
-```
-
-CI runs the Chromium journeys and static-site tests inside an official Playwright image pinned to the package version and image digest. See [release validation](.github/workflows/release-validation.yml) for the exact commands. With a matching preinstalled Chromium environment and the demo running, use `npm run test:e2e`.
-
-CI rebuilds ABI, creation bytecode and runtime bytecode with **solc-js 0.8.30**, **Paris**, optimizer **200**, and verifies the unchanged v1 artifact. Foundry **1.8.6** runs namespace fuzzing, randomized sequences, single-consumption invariants and Gas snapshots. Python and TypeScript share [protocol vectors](fixtures/v2/shared-vectors.json). Wheel and sdist installation are tested from fresh directories.
-
-[Architecture and threat model](docs/protocol-v2.md) · [Deployment migration](docs/deployment-v2.md) · [Validation record](docs/release-v0.2.0/validation.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
-
-## Deployment scope
-
-v0.2.0 delivers local v2 capabilities and a portable verifier. A new real-network v2 deployment, production signer provisioning and production write migration require a separate operational rollout. The historical BOT deployment retains its v1 protocol and evidence. Static updates preserve compatibility with the historical read-only case.
-
-The PostgreSQL publisher remains available for the established v1 production path; the v2 demonstration uses durable file storage. Production v2 database activation is part of the migration checklist.
-
-## License and provenance
-
-ClueTide source is MIT licensed. Safe contracts retain LGPL-3.0; dependencies retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES.md). Original evidence and provenance manifests retain source bytes and attribution.
+ClueTide 源码采用 **[MIT License](LICENSE)**；Safe 合约保留 LGPL-3.0，第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。历史主网证据与溯源清单保留原始字节与署名。
