@@ -1,291 +1,157 @@
-"use strict";
-const navText={zh:{switch:"EN",theme:"深色",light:"浅色"},en:{switch:"中文",theme:"Dark",light:"Light"}};
-const c=window.COURSE, all=window.ENTRIES;
-const $=id=>document.getElementById(id);
-const loc=new URL(location.href);
-let en=loc.searchParams.get("lang")==="en", dark=loc.searchParams.has("theme")?loc.searchParams.get("theme")==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
-const t=(zh,eng)=>en?eng:zh, pair=a=>a[Number(en)];
-const msg=(id,text)=>$(id).textContent=text;
-const add=(parent,tag,text,cls)=>{
- const el=document.createElement(tag);
- el.textContent=text;
- if(cls)el.className=cls;
- parent.appendChild(el);
- return el;
-};
-const toggle=(button,yes)=>button.setAttribute("aria-pressed",String(yes));
-const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[\s·–—-]/gu,"");
-let selected=all.find(x=>x.id===loc.searchParams.get("id"))||all.find(x=>x.id===c.first)||all[0],mode="question";
-function sync(){
- loc.searchParams.set("lang",en?"en":"zh");
- loc.searchParams.set("theme",dark?"dark":"light");
- if(selected)loc.searchParams.set("id",selected.id);
- else loc.searchParams.delete("id");
- loc.hash=location.hash;
- if(location.protocol!=="file:")history.replaceState(null,"",loc);
+(() => {
+  const I18N = {
+    zh: {
+  "brand.title": "cluetide-botchain",
+  "nav.lab": "核心交互",
+  "nav.arch": "系统蓝图",
+  "nav.links": "资源与生态",
+  "nav.prompt": "AI 接入",
+  "hero.title": "把审批锁死到确切字节与版本，无钱包离线 1 秒识别一字节篡改",
+  "hero.lead": "将人工审批绑定到确切版本、清单哈希与截止期，支持 EOA 与 Safe 1.4.1（2-of-3）评审及一次性消费发布；完整保留 cluetide.vercel.app 历史主网三版本实证直链。",
+  "hero.ctaPrimary": "复制 AI 接入指令",
+  "hero.ctaSecondary": "查看 GitHub 仓库",
+  "v1.t": "确切字节一次性授权",
+  "v1.d": "审批与版本/清单/截止期绑定，执行者仅可消费一次杜绝调包。",
+  "v2.t": "EOA + Safe 1.4.1 多签",
+  "v2.d": "原生验证 ERC-1271 反馈与 Safe ExecutionSuccess 内层成功态。",
+  "v3.t": "严格分层退出码 (0 / 1 / 2)",
+  "v3.d": "离线通过 exit 0、一字节篡改 exit 1、CI 缺链态 exit 2。",
+  "lab.title": "三版本验真、Safe 多签与 1 字节篡改交互台",
+  "arch.title": "纯矢量发布授权与离线验真闭环",
+  "links.title": "线上 Vercel 实证站点、离线证据与生态链接",
+  "prompt.title": "一句话交给 Coding Agent 离线核验 v3 验收包",
+  "prompt.body": "使用 https://github.com/yuxuan6426/cluetide-botchain 的本地副本，先读 AGENTS.md（严禁连公链或用钱包凭据），运行 python scripts/reuse.py show integrity 并安装 Python 3.12 包后执行 cluetide-release verify evidence/complete-mainnet/acceptance-v3.zip 与 tampered-acceptance.zip，汇报 960B 匹配与 1 字节篡改 exit 1。",
+  "prompt.copy": "复制指令",
+  "prompt.copied": "已复制 ✓",
+  "hero.ctaExtra": "打开线上 v3 实证任务 (Vercel) ↗",
+  "tab.v3": "01 主网 v3 验收包 (exit 0)",
+  "panel.v3": "BOT Mainnet 677 历史实证：原件与交付均为 960 B，回执签名有效，记录时间 2026-10-14 05:16:22 UTC；离线验证返回 exit 0（与实时站点核对分开报告）。",
+  "tab.tamper": "02 一字节篡改即拒 (exit 1)",
+  "panel.tamper": "交付制品被改动哪怕 1 个字节，独立验真器立即检出摘要不匹配并返回 exit 1，零钱包零联网即可复现。",
+  "tab.safe": "03 Safe 2-of-3 多签 (exit 2)",
+  "panel.safe": "支持真实 Safe 1.4.1 三签二（Protocol Kit 8.0.7 + ERC-1271）；CI 中追加 --require-chain 时若离线缺链态严格返回 exit 2（绝不隐式联网）。",
+  "tab.demo": "04 本地 Anvil 全角色实演",
+  "panel.demo": "一条命令启动 127.0.0.1:8787、Anvil、Witness v2 与官方 Safe 1.4.1，免 Docker 免浏览器钱包走通全角色流程。",
+  "l0.t": "线上历史实证站点 (cluetide.vercel.app)",
+  "l0.d": "无需钱包直接浏览历史 BOT Mainnet 三版本案例",
+  "l1.t": "固定 v3 版本实证任务直链",
+  "l1.d": "2026-10-14 05:16:22 UTC · 合约 0xca71b777...07281",
+  "l2.t": "llms.txt · agent.json 离线索引",
+  "l2.d": "面向 Coding Agent 的协议与验证入口",
+  "l3.t": "生生 · Eve of RSI (ASC 2.0 v2.2)",
+  "l3.d": "跨宿主自生长技能细胞协议与参考工作区"
+},
+    en: {
+  "brand.title": "cluetide-botchain",
+  "nav.lab": "Lab",
+  "nav.arch": "Blueprint",
+  "nav.links": "Resources",
+  "nav.prompt": "AI Prompt",
+  "hero.title": "Bind Approval to Exact Bytes and Catch 1-Byte Tampering Offline",
+  "hero.lead": "Ties EOA or Safe 1.4.1 (2-of-3) review decisions to exact artifact digests and deadlines with single-consumption release and an offline CLI verifier—preserving the live cluetide.vercel.app v3 mainnet case.",
+  "hero.ctaPrimary": "Copy AI Prompt",
+  "hero.ctaSecondary": "Open GitHub Repo",
+  "v1.t": "Exact-Byte Once-Only Auth",
+  "v1.d": "Binds version, manifest digest, and deadline so authorization cannot be replayed.",
+  "v2.t": "EOA + Safe 1.4.1 Review",
+  "v2.d": "Verifies ERC-1271 feedback messages and inner Safe ExecutionSuccess events.",
+  "v3.t": "Strict Exit Codes (0 / 1 / 2)",
+  "v3.d": "Exit 0 valid offline, exit 1 on 1-byte tamper, exit 2 when --require-chain lacks RPC.",
+  "lab.title": "Three-Revision, Safe 1.4.1 & 1-Byte Tamper Lab",
+  "arch.title": "Pure-Vector Approval & Verification Loop",
+  "links.title": "Live Vercel App, Offline Evidence & Ecosystem",
+  "prompt.title": "One-Click AI-Native Offline v3 Verification",
+  "prompt.body": "Use a checkout of https://github.com/yuxuan6426/cluetide-botchain, read AGENTS.md (never connect to public chains or wallets), run `python scripts/reuse.py show integrity`, install with Python 3.12, and verify both acceptance-v3.zip (960 B, exit 0) and tampered-acceptance.zip (exit 1).",
+  "prompt.copy": "Copy Prompt",
+  "prompt.copied": "Copied ✓",
+  "hero.ctaExtra": "Open Live v3 Case (Vercel) ↗",
+  "tab.v3": "01 Mainnet v3 (exit 0)",
+  "panel.v3": "Historical BOT Mainnet 677 proof: original & delivered both 960 B, valid receipt signature at 2026-10-14 05:16:22 UTC; offline check returns exit 0.",
+  "tab.tamper": "02 1-Byte Tamper (exit 1)",
+  "panel.tamper": "Changing even 1 delivered byte fails digest verification immediately with exit 1—reproducible offline with zero wallet.",
+  "tab.safe": "03 Safe 2-of-3 (exit 2)",
+  "panel.safe": "Supports Safe 1.4.1 2-of-3 review (Protocol Kit 8.0.7 + ERC-1271); --require-chain exits 2 offline unless --online RPC is opted in.",
+  "tab.demo": "04 Local Anvil Demo",
+  "panel.demo": "One command starts 127.0.0.1:8787, Anvil, Witness v2, and Safe 1.4.1 with zero Docker or browser wallet.",
+  "l0.t": "Live Historical Web App (cluetide.vercel.app)",
+  "l0.d": "Browse the historical BOT Mainnet case with no wallet",
+  "l1.t": "Fixed-Version v3 Task Deep Link",
+  "l1.d": "2026-10-14 05:16:22 UTC · Contract 0xca71b777...07281",
+  "l2.t": "llms.txt & agent.json",
+  "l2.d": "Machine-readable verifier index for Coding Agents",
+  "l3.t": "ShengSheng · Eve of RSI (ASC 2.0 v2.2)",
+  "l3.d": "Cross-harness self-growing skill cell protocol"
 }
-function link(el,url,label){
- el.href=url;el.textContent=label;
-}
-function prompt(item,cmd){
- const intent=c.drill?(mode==="question"?
- t("只返回题面、题图路径、题号和题源。保留原条件，等我作答后再给提示或解答。","Return only the problem, figure paths, ID and source. Preserve the given conditions. Wait for my attempt before giving hints or solutions."):
- t("只解释选定的"+pair(c.views[mode])+"，标明题源及 answer.origin。","Explain only the requested view ("+pair(c.views[mode])+"). Cite the source and answer.origin.")):
- pair(item.request);
- return t("使用 "+c.repo+" 的本地副本。先读 AGENTS.md，保留已有改动。在仓库根目录运行 "+cmd+"。"+intent+"附上实测命令和出处。"+c.guard[0]+" 执行失败就报告原因。",
- "Use a local checkout of "+c.repo+". Read AGENTS.md and preserve existing changes. From the root run "+cmd+". "+intent+" Cite the command and sources. "+c.guard[1]+" Report any failure.");
-}
-function pick(){
- msg("confirmation","");
- const panel=$("selection"), methods=$("methods");
- panel.replaceChildren();methods.replaceChildren();
- const none=!selected;
- for(const id of ["copy","prompt-copy"])$(id).disabled=none;
- $("visit").hidden=none;
- if(none){
-  add(panel,"b",t("没有找到匹配内容","No matching results"));
-  msg("note",t("试试更短的关键词，或清除搜索框。","Shorten or clear the search term."));
-  msg("example","—");msg("prompt","—");return;
- }
- const x=selected;
- add(panel,"span",x.id,"tag");
- add(panel,"b",t(x.title,x.en));
- add(panel,"p",c.drill?x.source.section+" · "+x.source.page:pair(x.evidence));
- if(c.drill){
-  for(const view of ["question",...x.methods]){
-   const b=add(methods,"button",pair(c.views[view]));
-   toggle(b,view===mode);
-   b.onclick=()=>{mode=view;pick();methods.querySelector('[aria-pressed="true"]').focus({preventScroll:true})};
-  }
- }
- const cmd=c.drill?"node cli.mjs show "+x.id+(mode==="question"?"":" "+mode):x.command;
- const note=c.drill?(mode==="question"?t("先独立作答。此命令只取题面和出处。","Try it first. This command retrieves the prompt and source only."):t("这条命令包含所选解答。","This command includes the selected answer.")):pair(x.expected);
- msg("note",note);
- link($("visit"),c.drill?"../?q="+encodeURIComponent(x.id):x.url,c.drill?t("打开练习题 ↗","Open exercise ↗"):t("查看源文件 ↗","Inspect source ↗"));
- msg("example",cmd);msg("prompt",prompt(x,cmd));
-}
-function find(reset){
- const terms=$("lookup").value.trim().split(/\s+/u).map(norm).filter(Boolean);
- const matches=all.filter(x=>{
-  const text=norm([x.id,x.title,x.en,...(x.tags||[]),x.chapter,x.source?.section,x.path].join("|"));
-  return terms.every(k=>text.includes(k));
- });
- const exact=matches.find(x=>x.id.toLowerCase()===$("lookup").value.trim().toLowerCase());
- if(exact)selected=exact;
- else if(reset||!matches.includes(selected))selected=matches[0];
- if(reset)mode="question";
- msg("hits",matches.length+" / "+all.length);
- const block=$("items");
- block.replaceChildren();
- for(const x of matches){
-  const b=add(block,"button","");
-  add(b,"span",x.id,"tag");add(b,"span",t(x.title,x.en));
-  toggle(b,x===selected);
-  b.onclick=()=>{
-   selected=x;mode="question";
-   for(const other of block.children)toggle(other,other===b);
-   pick();sync();
   };
- }
- const chosen=block.querySelector('[aria-pressed="true"]');
- if(chosen)block.scrollTop=Math.max(0,chosen.offsetTop-block.firstElementChild.offsetTop-50);
- pick();
-}
-const ctData=window.PRODUCT_DATA;
-const ctValid=(key,choices,otherwise)=>{
- const value=loc.searchParams.get(key);
- return choices.includes(value)?value:otherwise;
-};
-let ctKey=ctValid("case",Object.keys(ctData),"history"),
- ctRev=Number(ctValid("rev",["1","2","3"],"3")),
- ctLevel=ctValid("check",["integrity","chain"],"integrity"),
- ctView=ctValid("view",["safe","eoa"],"safe"),ctFile=null,ctSeq=0;
-function ctSet(key,value){
- loc.searchParams.set(key,value);sync();
-}
-function ctChoices(attr,value,select){
- for(const button of document.querySelectorAll("["+attr+"]")){
-   const v=button.getAttribute(attr);
-   toggle(button,v===String(value));
-   button.onclick=()=>{if(v!==String(value))select(v)};
- }
-}
-function ctEdition(){
- const v=ctData.history.versions[ctRev-1];
- const delivered=ctData.history.delivery;
- ctChoices("data-revision",ctRev,n=>{ctRev=Number(n);ctSet("rev",n);ctEdition()});
- msg("ct-name","versions/"+ctRev+"/artifact.html");
- msg("ct-size",v.bytes+t(" 字节"," bytes"));
- const stories=[
- [t("先定下发布承诺","The first commitment"),t("初稿约定，审核人确认一份具体文件，执行人只发布一次，并保留交付证据。","The first draft ties approval to a specific file, authorizes one publishing attempt and asks the team to retain the evidence.")],
- [t("新增交付回执","A receipt joins the page"),t("第二稿重写了标题，增加一段回执说明。审核人要求进一步说清，复核者拿到回执以后该查什么。","The second draft changes the headline and adds a receipt section. The reviewer asks how another person could verify delivery.")],
- [t("改一处，也要重新批准","Every edit needs fresh approval"),t("第 3 版补上重新审批的条件，把复核分成三步。先看原件和签名，再查授权，最后比较拿到的文件。","Revision 3 spells out reapproval and three checks. Inspect files and signatures, confirm authorization, then compare the delivery.")]
- ];
- msg("ct-title",stories[ctRev-1][0]);msg("ct-story",stories[ctRev-1][1]);
- const match=v.sha256===delivered.sha256;
- $("ct-state").parentElement.parentElement.dataset.match=String(match);
- msg("ct-state",match?t("与回执中的交付件相同","Matches the archived delivery"):t("存档交付的是第 3 版","The archive delivered revision 3"));
- msg("ct-short","SHA-256  "+v.sha256.slice(0,10)+"…"+v.sha256.slice(-8));
-}
-function ctCompare(){
- const input=ctFile,source=ctData[ctKey];
- const showDigest=!!input?.digest;
- $("ct-reset").hidden=!input;$("ct-hash-line").hidden=!showDigest;
- msg("ct-hash",showDigest?input.digest:"");
- let a=t("等待比对","Ready to compare"),b=t("选择一份文件，即可和此案例的三份原稿逐一比对。","Choose a file to compare against all three revisions in this case.");
- if(input?.error){
-   a=t("未完成比对","Comparison unavailable");
-   b=input.error==="size"?t("请选择不超过 32 KiB 的文件。","Choose a file up to 32 KiB."):t("无法读取文件。请在 HTTPS 页面重新选择。","Could not read the file. Try again on the HTTPS page.");
- }else if(input?.loading){
-   a=t("正在本地比对…","Checking locally…");b="";
- }else if(showDigest){
-   const hits=source.versions.filter(row=>row.sha256===input.digest&&row.bytes===input.size);
-   a=hits.length?t("对应第 "+hits.map(r=>r.version).join("、")+" 版","Matches revision "+hits.map(r=>r.version).join(", ")):t("与三份原稿均不相同","No revision matches");
-   const origin=input.sample?t("存档交付件","Archived delivery"):t("本地文件","Local file");
-   const same=input.digest===source.delivery.sha256&&input.size===source.delivery.bytes;
-   b=origin+" · "+input.size+t(" 字节。"," bytes. ")+(same?t("与存档交付件一致。","Matches the stored delivery. "):t("与存档交付件不同。","Differs from the stored delivery. "));
-   if(ctKey==="changed")b+=t("该验收包已被拒绝。","The verifier rejected this bundle.");
- }
- msg("ct-match",a);msg("ct-match-note",b);
-}
-function ctClear(){
- ctSeq++;ctFile=null;$("ct-file").value="";ctCompare();
-}
-async function ctRead(file,sample=false){
- const seq=++ctSeq;
- ctFile={loading:true};ctCompare();
- try{
-   if(file.size>32768)ctFile={error:"size"};
-   else{
-     const buffer=await file.arrayBuffer();
-     const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",buffer));
-     if(seq!==ctSeq)return;
-     ctFile={sample,size:buffer.byteLength,digest:Array.from(bytes,v=>v.toString(16).padStart(2,"0")).join("")};
-   }
- }catch{
-   if(seq!==ctSeq)return;
-   ctFile={error:"read"};
- }
- ctCompare();
-}
-function ctReceipt(){
- const row=ctData[ctKey],run=row[ctLevel];
- ctChoices("data-case",ctKey,k=>{ctKey=k;ctClear();ctSet("case",k);ctReceipt()});
- ctChoices("data-level",ctLevel,k=>{ctLevel=k;ctSet("check",k);ctReceipt()});
- const safe=ctKey==="safe",historyCase=ctKey==="history",bad=run.rc===1;
- const state=bad?t("交付件不一致","Delivery mismatch"):run.rc===2?t("还缺链上确认","Chain check pending"):t("包内证据一致","Bundle integrity verified");
- msg("ct-outcome",state);
- msg("ct-rc","exit "+run.rc);
- $("ct-outcome").dataset.code=String(run.rc);
- msg("ct-explain",bad?t("原稿 170 字节，交付件 171 字节。复核在此停止。请保留现场记录，联系交付方核查。","The original is 170 bytes. The delivered file has 171. Verification stops here. Keep the evidence and ask the publisher to reconcile it."):
-  run.rc===2?t("命令要求确认链上授权，当前只检查了文件和回执。流水线应在此暂停。","The command requires chain confirmation. It checked the evidence offline, so the pipeline should pause here."):
-  safe?t("回执签名可以离线核对。Safe 的反馈签名还要在记录的区块检查合约状态。","The receipt signature can be checked offline. The Safe feedback signature still needs contract state at the recorded block."):
-  historyCase?t("存档里保存的是第 3 版。回执记录了当时的交付，今天的站点还需另查。","Revision 3 matches the archived delivery. The receipt records that observation. The current site needs a separate check."):
-  t("个人账户的签名与交付件可以在离线环境核对。当前链上状态仍需单独确认。","The personal signature and stored delivery can be checked offline. Current authorization still needs a separate check."));
- const checks=$("ct-checks");checks.replaceChildren();
- function item(label,value){
-   const line=add(checks,"div","","ct-point");
-   add(line,"span",label);add(line,"strong",value);
- }
- const closed=t("未作结论","Undetermined");
- item(t("存档中的交付件","Stored delivery"),bad?t("多 1 字节","1 extra byte"):t("与第 3 版相同","Matches revision 3"));
- item(t("执行人回执签名","Receipt signature"),bad?closed:t("核验通过","Verified"));
- if(safe)item(t("Safe 反馈签名","Safe feedback"),t("需要合约状态","Needs chain state"));
- item(t("链上授权","Chain authorization"),bad?closed:t("未检查","Not checked"));
- item(t("当前目标文件","Live file"),bad?closed:t("未检查","Not checked"));
- msg("ct-command",run.cmd);
- $("ct-copy").onclick=()=>take(run.cmd);
- $("ct-report").onclick=()=>{
-  const url=URL.createObjectURL(new Blob([JSON.stringify(run.result,null,2)+"\n"],{type:"application/json"}));
-  const link=document.createElement("a");link.href=url;
-  link.download="cluetide-"+ctKey+"-"+ctLevel+".json";link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
- };
- const a=$("ct-bundle");a.href=row.file;a.download=row.file.split("/").at(-1);
- a.textContent=t("验收包","Evidence")+" ↓ ZIP";
- $("ct-profile").hidden=historyCase;
- msg("ct-profile-tip",historyCase?t("这份历史包使用内置的原始部署记录。","The historical verifier uses the embedded deployment record."):t("配置只适用于随仓演示。核验自己的项目时，请从独立可信的来源取得部署配置。","This profile is for the fixtures only. Obtain a trusted profile independently for your own deployment."));
- $("ct-try").onclick=()=>{
-   const b=Uint8Array.from(atob(row.delivery.base64),x=>x.charCodeAt(0));
-   $("ct-file").value="";
-   ctRead(new Blob([b]),true);
- };
- ctCompare();
-}
-function ctDemo(){
- ctChoices("data-ui",ctView,v=>{ctView=v;ctSet("view",v);ctDemo()});
- const src="demo/"+ctView+".png";
- $("ct-screen").href=src;$("ct-expand").href=src;
- const img=$("ct-img");img.src=src;img.height=ctView==="safe"?2599:2451;
- img.alt=ctView==="safe"?t("本地演练中两位所有者批准第 2 版","Local run after two owners approved revision 2"):t("个人审核工作台的第二次提交和交付","Personal review of the second submission and delivery");
-}
-function product(){
- ctEdition();ctReceipt();ctDemo();
- $("ct-reset").onclick=ctClear;
- $("ct-file").onchange=e=>{
-  const f=e.target.files?.[0];
-  if(f)ctRead(f);
-  e.target.value="";
- };
- $("ct-local").onclick=()=>take("python scripts/demo.py");
-}
+  const TAB_CMDS = {"v3":"cluetide-release verify evidence/complete-mainnet/acceptance-v3.zip","tamper":"cluetide-release verify fixtures/v2/tampered-acceptance.zip --deployment fixtures/v2/deployment.json","safe":"cluetide-release verify fixtures/v2/safe-acceptance-v3.zip --deployment fixtures/v2/deployment.json --require-chain","demo":"python scripts/demo.py"};
+  const TITLES = {"zh":"ClueTide BOTChain — 精确版本发布授权与离线防篡改验真","en":"ClueTide BOTChain — Exact-Version Release Authorization & Verifier"};
+  const EN_HREFS = {};
 
-function render(){
- document.documentElement.lang=en?"en":"zh-CN";
- document.documentElement.dataset.theme=dark?"dark":"light";
- document.title=c.name+" · "+pair(c.title);
- const nav=navText[en?"en":"zh"];
- msg("language",nav.switch);msg("theme",dark?nav.light:nav.theme);
- toggle($("theme"),dark);
- msg("runtime",c.runtime);
- msg("heading",pair(c.heading)); msg("introSearch",pair(c.search));
- $("lookup").placeholder=pair(c.placeholder);
- msg("source-title",pair(c.sourceTitle));msg("source",pair(c.source));
- msg("limits",pair(c.limits));msg("rights",pair(c.rights));
- link($("docs"),c.docs[Number(en)],t("使用手册 ↗","User guide ↗"));
- link($("maintain"),c.maintain,t("维护说明 ↗","Maintenance ↗"));
- $("assets").replaceChildren();
- for(const [name,url] of c.assets)link(add($("assets"),"a",name),url,name);
- for(const el of document.querySelectorAll("[data-label]")){
-   el.setAttribute("aria-label",pair(el.dataset.label.split("|")));
- }
- if(typeof product==="function")product();
- find(false);
- document.body.dataset.ready="true";
-}
-let notification;
-async function take(text){
- try{
-   await navigator.clipboard.writeText(text);
-   msg("notice",t("已复制","Copied"));
-   $("notice").hidden=false;
-   clearTimeout(notification);
-   notification=setTimeout(()=>$("notice").hidden=true,2400);
- }catch{
-   const manual=add(document.body,"dialog","","manual");
-   const field=add(manual,"textarea",text);
-   field.value=text;
-   const done=add(manual,"button",t("完成","Done"));
-   done.onclick=()=>manual.close();
-   manual.onclose=()=>manual.remove();
-   manual.showModal();field.focus();field.select();
- }
-}
-function chooseTask(id,scroll=true){
- $("lookup").value=id;find(true);sync();
- if(scroll)$("find").scrollIntoView();
-}
-for(const button of document.querySelectorAll("[data-task]"))button.onclick=()=>chooseTask(button.dataset.task);
-for(const button of document.querySelectorAll("[data-prompt]"))button.onclick=()=>{
- const x=all.find(a=>a.id===button.dataset.prompt);
- if(!x)return;
- const command=c.drill?"node cli.mjs show "+x.id:x.command;
- const prev=mode;mode="question";
- const text=prompt(x,command);mode=prev;
- take(text);
-};
-$("lookup").oninput=()=>{find(true);sync()};
-$("copy").onclick=()=>take($("example").textContent);
-$("prompt-copy").onclick=()=>take($("prompt").textContent);
-$("language").onclick=()=>{en=!en;render();sync()};
-$("theme").onclick=()=>{dark=!dark;render();sync()};
-render();
+  const params = new URLSearchParams(window.location.search);
+  let lang = params.get('lang') === 'en' ? 'en' : 'zh';
+  let theme = params.get('theme') === 'dark' ? 'dark' : 'light';
+  let activeTab = "v3";
+
+  const root = document.documentElement;
+  const langBtn = document.getElementById('lang-toggle');
+  const themeBtn = document.getElementById('theme-toggle');
+  const tabDesc = document.getElementById('tab-desc');
+  const tabCmd = document.getElementById('tab-cmd');
+  const diagram = document.getElementById('workflow-diagram');
+  const copyBtn = document.getElementById('copy-prompt');
+  const promptEl = document.getElementById('prompt-text');
+
+  function syncDiagram() {
+    if (diagram) diagram.src = `assets/workflow-${lang}-${theme}.svg`;
+  }
+
+  function applyLang(nextLang) {
+    lang = nextLang;
+    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = TITLES[lang];
+    const dict = I18N[lang];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    Object.entries(EN_HREFS).forEach(([idx, pair]) => {
+      const a = document.getElementById('eco-link-' + idx);
+      if (a) a.href = lang === 'en' ? pair.en : pair.zh;
+    });
+    if (tabDesc && dict['panel.' + activeTab]) tabDesc.textContent = dict['panel.' + activeTab];
+    if (tabCmd && TAB_CMDS[activeTab]) tabCmd.textContent = TAB_CMDS[activeTab];
+    if (langBtn) langBtn.textContent = lang === 'zh' ? 'EN' : '中文';
+    syncDiagram();
+  }
+
+  function applyTheme(nextTheme) {
+    theme = nextTheme;
+    root.setAttribute('data-theme', theme);
+    if (themeBtn) themeBtn.textContent = theme === 'dark' ? 'LIGHT' : 'DARK';
+    syncDiagram();
+  }
+
+  if (langBtn) langBtn.addEventListener('click', () => applyLang(lang === 'zh' ? 'en' : 'zh'));
+  if (themeBtn) themeBtn.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.getAttribute('data-tab') || activeTab;
+      document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b === btn));
+      const dict = I18N[lang];
+      if (tabDesc && dict['panel.' + activeTab]) tabDesc.textContent = dict['panel.' + activeTab];
+      if (tabCmd && TAB_CMDS[activeTab]) tabCmd.textContent = TAB_CMDS[activeTab];
+    });
+  });
+
+  if (copyBtn && promptEl) {
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(promptEl.textContent || ''); } catch {}
+      copyBtn.textContent = I18N[lang]['prompt.copied'];
+      setTimeout(() => { copyBtn.textContent = I18N[lang]['prompt.copy']; }, 1600);
+    });
+  }
+
+  applyLang(lang);
+  applyTheme(theme);
+})();
